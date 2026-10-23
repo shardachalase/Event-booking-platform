@@ -97,8 +97,7 @@ const seedDatabase = async () => {
         const salt = await bcrypt.genSalt(10);
         const hashedUsers = users.map(u => ({
             ...u,
-            password: bcrypt.hashSync(u.password, salt),
-            isVerified: true
+            password: bcrypt.hashSync(u.password, salt)
         }));
 
         const createdUsers = await User.insertMany(hashedUsers);

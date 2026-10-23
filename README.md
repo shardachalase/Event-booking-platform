@@ -3,20 +3,16 @@
 Eventora is a full-stack MERN application that allows users to seamlessly browse, register, and pay natively without any third party tools. It features an administrative dashboard for event organizers to create and manage free and paid events. All bookings can be managed manually by an admin to handle payments directly.
 
 ## Features
-- **User Authentication**: Secure login & registration with JWT and bcrypt.
-- **2FA OTP Verification**: 
-  - Mandatory Email OTP to activate your account upon Registration (or delayed login attempts).
-  - Mandatory Email OTP to finalize and secure event ticket booking.
+- **User Authentication**: Register and sign in directly with an email address and password, secured with JWT and bcrypt.
 - **Role-Based Access**: 
   - **Admin**: Create, edit, and delete events. Confirm and reject all incoming booking requests, mark them as 'Paid' or 'Not Paid'. Access is strictly locked to database-flagged users only.
-  - **User**: Browse events, submit ticket booking requests via OTP, view personal dashboard pending status, and cancel bookings.
+  - **User**: Browse events, submit ticket booking requests, view personal dashboard pending status, and cancel bookings.
 - **Event Management**: Create free and paid events with detailed descriptions, external image URLs, dates, categories, and seating capacity.
 - **Smart Booking System**:
-  - Mandatory 2FA OTP to authorize a booking request.
+  - Authenticated users can submit booking requests directly.
   - All booking requests (both free and paid) enter a secure 'Pending' queue for Admin verification.
   - Seat availability accurately updates and securely validates against overbooking logic.
 - **Admin Analytics Dashboard**: Track live data such as Pending Requests, Total Revenue, and Total Confirmed Paid Clients directly from the admin panel.
-- **Email Notifications**: Automated email delivery upon successful booking confirmation using Nodemailer.
 - **Sleek UI/UX**: Built entirely with React, Tailwind CSS, and polished with micro-interactions.
 
 ---
@@ -31,12 +27,9 @@ You will also need a MongoDB database (e.g., [MongoDB Atlas Free Tier](https://w
 Navigate to `server/.env` and fill in the necessary keys:
 ```env
 MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=supersecretjwtkey_eventora
-EMAIL_USER=your_gmail_address
-EMAIL_PASS=your_gmail_app_password
+JWT_SECRET=replace_with_a_long_random_secret
 PORT=5000
 ```
-> **Note**: For `EMAIL_PASS`, you need to generate an "App Password" from your Google Account settings, standard passwords won't work due to 2FA.
 
 ### 2. Run from Outer Folder (Single Terminal)
 You can now manage both backend and frontend from the project root:

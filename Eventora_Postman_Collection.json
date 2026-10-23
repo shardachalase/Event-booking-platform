@@ -38,49 +38,6 @@
                     }
                 },
                 {
-                    "name": "Verify Account OTP",
-                    "event": [
-                        {
-                            "listen": "test",
-                            "script": {
-                                "exec": [
-                                    "const responseData = pm.response.json();",
-                                    "if(responseData.token) {",
-                                    "    pm.environment.set(\"token\", responseData.token);",
-                                    "}"
-                                ],
-                                "type": "text/javascript"
-                            }
-                        }
-                    ],
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            }
-                        ],
-                        "body": {
-                            "mode": "raw",
-                            "raw": "{\n    \"email\": \"test@example.com\",\n    \"otp\": \"123456\"\n}"
-                        },
-                        "url": {
-                            "raw": "http://localhost:5000/api/auth/verify-otp",
-                            "protocol": "http",
-                            "host": [
-                                "localhost"
-                            ],
-                            "port": "5000",
-                            "path": [
-                                "api",
-                                "auth",
-                                "verify-otp"
-                            ]
-                        }
-                    }
-                },
-                {
                     "name": "Login",
                     "event": [
                         {
@@ -277,36 +234,7 @@
             "name": "Bookings",
             "item": [
                 {
-                    "name": "Send Booking OTP Request",
-                    "request": {
-                        "method": "POST",
-                        "header": [
-                            {
-                                "key": "Content-Type",
-                                "value": "application/json"
-                            },
-                            {
-                                "key": "Authorization",
-                                "value": "Bearer {{token}}"
-                            }
-                        ],
-                        "url": {
-                            "raw": "http://localhost:5000/api/bookings/send-otp",
-                            "protocol": "http",
-                            "host": [
-                                "localhost"
-                            ],
-                            "port": "5000",
-                            "path": [
-                                "api",
-                                "bookings",
-                                "send-otp"
-                            ]
-                        }
-                    }
-                },
-                {
-                    "name": "Verify & Request Booking (Paid/Free Event)",
+                    "name": "Create Booking (Paid/Free Event)",
                     "event": [
                         {
                             "listen": "test",
@@ -335,7 +263,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\n    \"eventId\": \"{{event_id}}\",\n    \"otp\": \"123456\"\n}"
+                            "raw": "{\n    \"eventId\": \"{{event_id}}\"\n}"
                         },
                         "url": {
                             "raw": "http://localhost:5000/api/bookings",
