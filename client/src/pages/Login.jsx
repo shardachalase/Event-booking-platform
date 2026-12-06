@@ -51,6 +51,7 @@ const Login = () => {
                     <input
                         type="password"
                         required
+                        autoComplete="current-password"
                         className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700 focus:border-gray-700 transition shadow-sm"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
@@ -66,7 +67,7 @@ const Login = () => {
             </form>
 
             <p className="text-center mt-8 text-gray-600">
-                Don't have an account? <Link to="/register" className="text-gray-900 font-bold hover:underline">Sign up</Link>
+                Need an account? <Link to="/register" className="text-gray-900 font-bold hover:underline">Sign up</Link>
             </p>
         </div>
     );

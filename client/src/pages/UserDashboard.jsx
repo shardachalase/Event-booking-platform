@@ -9,6 +9,7 @@ const UserDashboard = () => {
     const navigate = useNavigate();
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
 
     useEffect(() => {
         if (!user) {
@@ -19,11 +20,13 @@ const UserDashboard = () => {
     }, [user, navigate]);
 
     const fetchBookings = async () => {
+        setLoadError('');
         try {
             const { data } = await api.get('/bookings/my');
             setBookings(data);
         } catch (error) {
             console.error('Error fetching bookings', error);
+            setLoadError('Unable to load bookings. Check the backend and MongoDB connection, then try again.');
         } finally {
             setLoading(false);
         }
@@ -62,12 +65,17 @@ const UserDashboard = () => {
                 </h2>
             </div>
 
-            {bookings.length === 0 ? (
+            {loadError ? (
+                <div role="alert" className="bg-red-50 text-red-700 border border-red-200 rounded-xl p-6 text-center">
+                    <p className="mb-4">{loadError}</p>
+                    <button onClick={fetchBookings} className="font-bold underline">Try again</button>
+                </div>
+            ) : bookings.length === 0 ? (
                 <div className="bg-white rounded-xl shadow-sm p-12 text-center border border-gray-100">
                     <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
                         <FaTicketAlt className="text-gray-300 text-3xl" />
                     </div>
-                    <p className="text-xl text-gray-500 mb-6 mt-4 font-medium">You haven't booked any events yet.</p>
+                    <p className="text-xl text-gray-500 mb-6 mt-4 font-medium">You have not booked any events yet.</p>
                     <Link to="/" className="inline-block bg-gray-900 hover:bg-black text-white font-bold py-3 px-8 rounded-lg transition shadow-md">
                         Browse Events
                     </Link>

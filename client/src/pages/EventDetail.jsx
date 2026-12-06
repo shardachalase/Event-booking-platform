@@ -1,20 +1,69 @@
-import React from 'react';
-import { Link, useParams } from 'react-router-dom';
-import demoEvents from '../data/demoEvents';
+import React, { useContext, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import api from '../utils/axios';
+import { AuthContext } from '../context/AuthContext';
 import { FaCalendarAlt, FaMapMarkerAlt, FaChair, FaMoneyBillWave } from 'react-icons/fa';
 
 const EventDetail = () => {
     const { id } = useParams();
-    const event = demoEvents.find((sampleEvent) => sampleEvent._id === id);
+    const navigate = useNavigate();
+    const { user } = useContext(AuthContext);
+    const [event, setEvent] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [bookingLoading, setBookingLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [successMessage, setSuccessMessage] = useState('');
 
+    useEffect(() => {
+        const controller = new AbortController();
+        setLoading(true);
+        setError('');
+
+        api.get(`/events/${id}`, { signal: controller.signal })
+            .then(({ data }) => setEvent(data))
+            .catch((requestError) => {
+                if (requestError.code !== 'ERR_CANCELED') {
+                    setEvent(null);
+                    setError(requestError.response?.data?.message || 'Unable to load this event. Check the backend and MongoDB connection.');
+                }
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+
+        return () => controller.abort();
+    }, [id]);
+
+    const handleBooking = async () => {
+        if (!user) {
+            navigate('/login', { state: { from: `/events/${id}` } });
+            return;
+        }
+
+        setBookingLoading(true);
+        setError('');
+        setSuccessMessage('');
+        try {
+            const { data } = await api.post('/bookings', { eventId: event._id });
+            setSuccessMessage(data.message || 'Booking request submitted for review.');
+        } catch (requestError) {
+            setError(requestError.response?.data?.message || 'Unable to submit your booking request. Check the backend and database connection.');
+        } finally {
+            setBookingLoading(false);
+        }
+    };
+
+    if (loading) return <div className="text-center py-20 text-xl font-semibold">Loading event...</div>;
     if (!event) {
         return (
             <div className="text-center py-20">
-                <h1 className="text-3xl font-bold text-gray-900 mb-4">Sample event not found</h1>
+                <h1 className="text-3xl font-bold text-gray-900 mb-4">{error || 'Event not found'}</h1>
                 <Link to="/" className="text-gray-900 font-semibold underline">Back to events</Link>
             </div>
         );
     }
+
+    const isSoldOut = event.availableSeats <= 0;
 
     return (
         <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden mt-8">
@@ -86,12 +135,20 @@ const EventDetail = () => {
 
                         <button
                             type="button"
-                            disabled
-                            className="w-full py-4 px-6 rounded-xl font-bold text-lg bg-gray-300 text-gray-600 cursor-not-allowed"
+                            onClick={handleBooking}
+                            disabled={isSoldOut || bookingLoading || Boolean(successMessage)}
+                            className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition shadow-lg ${isSoldOut || successMessage
+                                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                : 'bg-gray-900 hover:bg-black text-white hover:shadow-xl hover:-translate-y-1'
+                                }`}
                         >
-                            Bookings disabled in demo
+                            {bookingLoading ? 'Submitting...' : successMessage ? 'Request submitted' : isSoldOut ? 'Sold out' : 'Request a ticket'}
                         </button>
-                        <p className="text-gray-500 mt-4 text-center text-sm">This is sample event information. No account or booking will be created.</p>
+                        {error && <p role="alert" className="text-red-600 mt-4 text-center font-medium bg-red-50 p-3 rounded">{error}</p>}
+                        {successMessage && <p role="status" className="text-green-700 mt-4 text-center font-medium bg-green-50 p-3 rounded">{successMessage}</p>}
+                        <p className="text-gray-500 mt-4 text-center text-sm">
+                            Booking requests are reviewed by the event team. You can track your request in My Bookings.
+                        </p>
                     </div>
                 </div>
             </div>

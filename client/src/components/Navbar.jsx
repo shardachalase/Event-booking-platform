@@ -1,8 +1,17 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useContext } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AuthContext } from '../context/AuthContext';
 import { FaTicketAlt } from 'react-icons/fa';
 
 const Navbar = () => {
+    const { user, logout } = useContext(AuthContext);
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
+
     return (
         <nav className="bg-gray-900 shadow-lg">
             <div className="container mx-auto px-4">
@@ -11,8 +20,21 @@ const Navbar = () => {
                         <FaTicketAlt /> Eventora
                     </Link>
                     <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
-                        <Link to="/" className="text-gray-200 hover:text-white transition cursor-pointer">Events</Link>
-                        <span className="bg-white/10 text-gray-200 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide">Browse-only demo</span>
+                        <Link to="/#events" className="text-gray-200 hover:text-white transition">Events</Link>
+                        <Link to="/#contact" className="text-gray-200 hover:text-white transition">Contact</Link>
+                        {user ? (
+                            <>
+                                <Link to={user.role === 'admin' ? '/admin' : '/dashboard'} className="text-gray-200 hover:text-white transition">
+                                    {user.role === 'admin' ? 'Manage Events' : 'My Bookings'}
+                                </Link>
+                                <button onClick={handleLogout} className="bg-gray-700 hover:bg-black text-white px-4 py-2 rounded-md transition">Logout</button>
+                            </>
+                        ) : (
+                            <>
+                                <Link to="/login" className="text-gray-200 hover:text-white transition">Sign In</Link>
+                                <Link to="/register" className="bg-white text-gray-900 hover:bg-gray-100 px-4 py-2 rounded-md font-semibold transition">Create Account</Link>
+                            </>
+                        )}
                     </div>
                 </div>
             </div>

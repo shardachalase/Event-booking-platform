@@ -16,6 +16,7 @@ mongoose.set('bufferCommands', false);
 const authRoutes = require('./routes/auth');
 const eventRoutes = require('./routes/events');
 const bookingRoutes = require('./routes/bookings');
+const contactRoutes = require('./routes/contact');
 
 const app = express();
 const clientOrigins = (process.env.CLIENT_URL || 'http://localhost:5173,http://127.0.0.1:5173')
@@ -36,6 +37,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found' }));
 
 const clientBuild = path.join(__dirname, '..', 'client', 'dist');

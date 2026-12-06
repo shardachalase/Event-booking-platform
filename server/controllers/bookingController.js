@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 
 exports.bookEvent = async (req, res) => {
     try {
-        const { eventId } = req.body;
+        const eventId = req.body?.eventId;
         if (!mongoose.isValidObjectId(eventId)) {
             return res.status(400).json({ message: 'A valid event ID is required' });
         }
@@ -13,8 +13,12 @@ exports.bookEvent = async (req, res) => {
         if (!event) return res.status(404).json({ message: 'Event not found' });
         if (event.availableSeats <= 0) return res.status(400).json({ message: 'No seats available' });
 
-        const existingBooking = await Booking.findOne({ userId: req.user.id, eventId });
-        if (existingBooking && existingBooking.status !== 'cancelled') {
+        const existingBooking = await Booking.findOne({
+            userId: req.user.id,
+            eventId,
+            status: { $ne: 'cancelled' }
+        });
+        if (existingBooking) {
             return res.status(400).json({ message: 'Already booked or pending' });
         }
 
@@ -28,14 +32,15 @@ exports.bookEvent = async (req, res) => {
 
         res.status(201).json({ message: 'Booking request submitted', booking });
     } catch (error) {
-        res.status(500).json({ message: 'Server Error', error: error.message });
+        console.error('Booking request failed:', error);
+        res.status(500).json({ message: 'Unable to submit the booking request right now.' });
     }
 };
 
 exports.confirmBooking = async (req, res) => {
     let reservedEventId;
     try {
-        const { paymentStatus = 'not_paid' } = req.body;
+        const paymentStatus = req.body?.paymentStatus ?? 'not_paid';
         if (!mongoose.isValidObjectId(req.params.id)) {
             return res.status(400).json({ message: 'A valid booking ID is required' });
         }
@@ -94,6 +99,7 @@ exports.getMyBookings = async (req, res) => {
             : await Booking.find({ userId: req.user.id }).populate('eventId').sort({ createdAt: -1 });
         res.json(bookings);
     } catch (error) {
+        console.error('Booking list retrieval failed:', error);
         res.status(500).json({ message: 'Server Error', error: error.message });
     }
 };

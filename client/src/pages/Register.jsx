@@ -41,6 +41,8 @@ const Register = () => {
                     <input
                         type="text"
                         required
+                        minLength={2}
+                        maxLength={80}
                         className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700 transition shadow-sm"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -51,6 +53,7 @@ const Register = () => {
                     <input
                         type="email"
                         required
+                        maxLength={254}
                         className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700 transition shadow-sm"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -61,6 +64,9 @@ const Register = () => {
                     <input
                         type="password"
                         required
+                        minLength={8}
+                        maxLength={72}
+                        autoComplete="new-password"
                         className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-gray-700 transition shadow-sm"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
