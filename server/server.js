@@ -4,7 +4,12 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
 
-dotenv.config();
+dotenv.config({
+  path: [
+    path.join(__dirname, '.env.local'),
+    path.join(__dirname, '.env')
+  ]
+});
 
 mongoose.set('bufferCommands', false);
 

@@ -13,6 +13,9 @@ PORT=5000
 CLIENT_URL=http://localhost:5173
 ```
 
+Local-only values in `server/.env.local` override `server/.env`. This file is ignored by
+Git; use it for machine-specific settings without changing or committing credentials.
+
 Start MongoDB locally, or replace `MONGO_URI` with your MongoDB Atlas connection string.
 For Atlas, ensure the cluster is running and the current client IP is allowed in Network
 Access. Keep `server/.env` private and use a strong, unique JWT secret.

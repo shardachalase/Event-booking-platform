@@ -35,6 +35,9 @@ PORT=5000
 CLIENT_URL=http://localhost:5173
 ```
 
+For a machine-specific local database override, put `MONGO_URI` in `server/.env.local`.
+That ignored file is loaded before `server/.env` and is never committed.
+
 ### 2. Install and run in development
 
 ```bash

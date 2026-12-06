@@ -1,11 +1,17 @@
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
 const bcrypt = require('bcryptjs');
+const path = require('path');
 const User = require('./models/User');
 const Event = require('./models/Event');
 const Booking = require('./models/Booking');
 
-dotenv.config();
+dotenv.config({
+    path: [
+        path.join(__dirname, '.env.local'),
+        path.join(__dirname, '.env')
+    ]
+});
 
 const users = [
     { name: 'Admin User', email: 'admin@eventora.com', password: 'password123', role: 'admin' },

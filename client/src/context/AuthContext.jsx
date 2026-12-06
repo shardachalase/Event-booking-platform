@@ -1,6 +1,21 @@
 import React, { createContext, useState, useEffect } from 'react';
 import api from '../utils/axios';
 
+const getAuthErrorMessage = (error, fallback) => {
+    const serverMessage = error.response?.data?.message;
+    if (typeof serverMessage === 'string') return serverMessage;
+    if (error.code === 'ECONNABORTED') {
+        return 'The request timed out. Check that the backend and database are running.';
+    }
+    if (error.response?.status >= 500) {
+        return 'The server is unavailable. Check the backend and MongoDB connection.';
+    }
+    if (!error.response) {
+        return 'Cannot reach the server. Start the backend and check its database connection.';
+    }
+    return fallback;
+};
+
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -23,7 +38,7 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem('token', data.token);
             return data;
         } catch (error) {
-            throw error.response?.data?.message || 'Login failed';
+            throw getAuthErrorMessage(error, 'Login failed');
         }
     };
 
@@ -35,7 +50,7 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem('token', data.token);
             return data;
         } catch (error) {
-            throw error.response?.data?.message || 'Registration failed';
+            throw getAuthErrorMessage(error, 'Registration failed');
         }
     };
 
