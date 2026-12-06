@@ -10,12 +10,12 @@
     "dev": "concurrently -n server,client -c blue,green \"npm run dev:server\" \"npm run dev:client\"",
     "start:server": "npm run start --prefix server",
     "start:client": "npm run preview --prefix client",
-    "start": "concurrently -n server,client -c blue,green \"npm run start:server\" \"npm run start:client\"",
+    "start": "npm run start:server",
     "build": "npm run build --prefix client",
     "lint": "npm run lint --prefix client",
     "setup": "npm run install:all",
     "dev:all": "npm run install:all && npm run dev",
-    "start:all": "npm run install:all && npm run start"
+    "start:all": "npm run install:all && npm run build && npm run start"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"

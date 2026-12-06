@@ -6,10 +6,10 @@ const eventSchema = new mongoose.Schema({
     date: { type: Date, required: true },
     location: { type: String, required: true },
     category: { type: String, required: true },
-    totalSeats: { type: Number, required: true },
-    availableSeats: { type: Number, required: true },
+    totalSeats: { type: Number, required: true, min: 1, validate: Number.isInteger },
+    availableSeats: { type: Number, required: true, min: 0, validate: Number.isInteger },
     image: { type: String },
-    ticketPrice: { type: Number, required: true, default: 0 },
+    ticketPrice: { type: Number, required: true, default: 0, min: 0 },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
 }, { timestamps: true });
 

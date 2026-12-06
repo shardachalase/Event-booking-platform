@@ -7,24 +7,33 @@ const Home = () => {
     const [events, setEvents] = useState([]);
     const [search, setSearch] = useState('');
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
 
     useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            fetchEvents();
-        }, 400); // 400ms debounce
-        return () => clearTimeout(timeoutId);
-    }, [search]);
+        const controller = new AbortController();
+        setLoading(true);
+        setError('');
 
-    const fetchEvents = async () => {
-        try {
-            const { data } = await api.get(`/events?search=${search}`);
-            setEvents(data);
-        } catch (error) {
-            console.error('Error fetching events:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
+        const timeoutId = setTimeout(() => {
+            api.get('/events', {
+                params: { search },
+                signal: controller.signal,
+            }).then(({ data }) => {
+                setEvents(data);
+            }).catch((requestError) => {
+                if (requestError.code !== 'ERR_CANCELED') {
+                    console.error('Error fetching events:', requestError);
+                    setError('Unable to load events. Check the API and database connection, then try again.');
+                }
+            }).finally(() => {
+                if (!controller.signal.aborted) setLoading(false);
+            });
+        }, 400); // 400ms debounce
+        return () => {
+            clearTimeout(timeoutId);
+            controller.abort();
+        };
+    }, [search]);
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -86,6 +95,8 @@ const Home = () => {
 
             {loading ? (
                 <div className="text-center py-20 text-xl font-semibold text-gray-600">Loading events...</div>
+            ) : error ? (
+                <div role="alert" className="text-center py-20 text-xl text-red-600">{error}</div>
             ) : events.length === 0 ? (
                 <div className="text-center py-20 text-xl text-gray-500">No events found matching your search.</div>
             ) : (

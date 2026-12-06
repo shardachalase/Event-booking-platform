@@ -1,92 +1,58 @@
-﻿# Complete Setup Guide: MongoDB Atlas & Application Configuration
+# Eventora Setup Guide
 
-This guide will walk you through exactly how to set up your backend dependencies, including MongoDB Atlas (the remote cloud database), followed by starting up the application.
+Eventora requires Node.js and a reachable MongoDB instance.
 
----
+## Configure MongoDB
 
-## Step 1: Set Up MongoDB Atlas (Your Database)
-
-MongoDB Atlas provides a fully managed, free cloud database. This is where `mongoose` will store all your `Users`, `Events`, and `Bookings`.
-
-1. **Sign Up / Log In**:
-   - Go to [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register) and create a free account.
-2. **Create a Cluster**:
-   - Once logged in, click **"Build a Database"** or **"Create Cluster"**.
-   - Select the **"M0 Sandbox" (Free Tier)** option.
-   - Choose a provider (e.g., AWS, Google Cloud) and click **Create** (no credit card required).
-3. **Set Up Database Access (Credentials)**:
-   - On the left sidebar, click **"Database Access"**.
-   - Click **"Add New Database User"**.
-   - Choose **Password** authentication.
-   - Set a Username (e.g., `eventoradmin`) and a Password (e.g., `eventorapassword`). **Remember these.**
-   - Click **Add User**.
-4. **Set Up Network Access (IP Whitelist)**:
-   - On the left sidebar, click **"Network Access"**.
-   - Click **"Add IP Address"**.
-   - Choose **"Allow Access from Anywhere"** (this sets the IP to `0.0.0.0/0`) so that your local machine (and later, Vercel/Render) can connect to it.
-   - Click **Confirm**.
-5. **Get Your Connection String**:
-   - On the left sidebar, click **"Database"** (under Deployments).
-   - Click the **"Connect"** button on your new cluster.
-   - Choose **"Drivers"** (Connect your application).
-   - Copy the connection string provided. It will look something like this:
-     `mongodb+srv://eventoradmin:<password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`
-   - **Important**: Replace `<password>` in the string with the actual password you created in Step 3. (Do not include the `< >` brackets).
-
----
-
-## Step 2: Configure the Environment Variables (`.env`)
-
-Now that you have your credentials, you need to plug them into the backend. Open the file located at `server/.env` and paste your values:
+Copy `server/.env.example` to `server/.env`. The example uses a local MongoDB server:
 
 ```env
-# Paste the MongoDB string you generated (make sure you swapped the password)
-MONGO_URI=your_mongodb_connection_string
-
-# Generate a long, random secret and keep it private.
+MONGO_URI=mongodb://127.0.0.1:27017/eventora
 JWT_SECRET=replace_with_a_long_random_secret
-
 PORT=5000
+CLIENT_URL=http://localhost:5173
 ```
 
----
+Start MongoDB locally, or replace `MONGO_URI` with your MongoDB Atlas connection string.
+For Atlas, ensure the cluster is running and the current client IP is allowed in Network
+Access. Keep `server/.env` private and use a strong, unique JWT secret.
 
-## Step 3: Run the Application!
+## Install and run in development
 
-### Start the Backend
-Open a terminal inside the `/server` folder:
+From the project root:
+
 ```bash
-cd server
+npm run install:all
 npm run dev
 ```
-If you configured your `MONGO_URI` correctly, the terminal will say:
-> `Server running on port 5000`
-> `MongoDB Connected`
 
+Open the frontend URL printed by Vite. Its development server proxies `/api` requests to
+the backend on port 5000. The backend waits for MongoDB before it starts listening; if
+connection fails, fix `MONGO_URI` and restart.
 
-### Start the Frontend
-Open a new terminal inside the `/client` folder:
+## Build and run for production
+
 ```bash
-cd client
-npm run dev
+npm run build
+npm start
 ```
-It will provide a local URL (e.g., `http://localhost:5173/`). Open this in your browser.
 
----
+The backend serves the built frontend and API from the same origin. If hosting the
+frontend separately, set `VITE_API_BASE_URL` when building the client and set `CLIENT_URL`
+on the API server to the frontend origin.
 
-## Step 4: Test the API with Postman
+## Seed data
 
-I have included an export file named `Eventora_Postman_Collection.json` in the root of the project. This contains every API route pre-configured.
+To load the sample users, events, and bookings into the configured database:
 
-1. Open [Postman](https://www.postman.com/downloads/).
-2. Click **Import** (top left).
-3. Drag and drop the `Eventora_Postman_Collection.json` file into the window.
-4. The collection will act as an end-to-end script utilizing environment variables:
-   - Run the **Register User** request to create and sign in to your account.
-   - Run the **Login** request. (This will automatically save your auth token into Postman).
-   - Run **Create Event (Admin)**. This will automatically save the `event_id`.
-   - Run **Create Booking** to put your ticket request in the 'Pending' queue. This will save your `booking_id`.
-   - Run **Confirm Booking (Admin - Paid)** to finalize the order and deduct a seat.
-   - Or test **Cancel/Reject Booking (Admin/User)**.
+```bash
+npm run seed --prefix server
+```
 
-You're done! The full user to admin pipeline is ready to be tested both on the frontend React App and in Postman.
+The seed script clears existing users, events, and bookings before inserting sample
+records. Only use it with a disposable development database.
+
+## Test the API with Postman
+
+Import `Eventora_Postman_Collection.json` into Postman. The collection covers registering
+and logging in, creating events, booking, confirming, cancelling, and rejecting bookings.

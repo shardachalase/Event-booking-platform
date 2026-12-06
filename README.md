@@ -24,53 +24,34 @@ Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
 You will also need a MongoDB database (e.g., [MongoDB Atlas Free Tier](https://www.mongodb.com/cloud/atlas/register)).
 
 ### 1. Environment Variables Configuration
-Navigate to `server/.env` and fill in the necessary keys:
+Copy `server/.env.example` to `server/.env`. The default database URL expects MongoDB
+to be installed and running locally. To use MongoDB Atlas instead, replace `MONGO_URI`
+with your Atlas connection string. Set a private JWT secret and keep `server/.env` out
+of version control:
 ```env
-MONGO_URI=your_mongodb_connection_string
+MONGO_URI=mongodb://127.0.0.1:27017/eventora
 JWT_SECRET=replace_with_a_long_random_secret
 PORT=5000
+CLIENT_URL=http://localhost:5173
 ```
 
-### 2. Run from Outer Folder (Single Terminal)
-You can now manage both backend and frontend from the project root:
+### 2. Install and run in development
 
 ```bash
-# from Eventora root
-npm install
 npm run install:all
 npm run dev
 ```
 
-- `npm run dev` starts both `server` and `client` together using `concurrently`.
-- `npm run dev:all` installs dependencies (server + client) and starts both in one command.
-- `npm run start` runs backend `start` + frontend `preview` together.
+- `npm run dev` starts the API and Vite frontend. Open the URL printed by Vite.
+- The Vite development server proxies `/api` requests to `http://127.0.0.1:5000`.
+- The API starts only after MongoDB connects; connection problems are reported in the terminal.
 
-### 3. Install Dependencies
-Open two separate terminals for the backend and frontend.
+### 3. Build and run for production
 
-**Backend Terminal:**
 ```bash
-cd server
-npm install --legacy-peer-deps
+npm run build
+npm start
 ```
 
-**Frontend Terminal:**
-```bash
-cd client
-npm install
-```
-
-### 4. Run the Application Local Servers
-**Run Backend:**
-```bash
-cd server
-npm run dev
-```
-*(Server will run on `http://localhost:5000`)*
-
-**Run Frontend:**
-```bash
-cd client
-npm run dev
-```
-*(Client will run on a local port provided by Vite, typically `http://localhost:5173`)*
+The Express server serves the built frontend and API from the same origin. For a separately
+hosted frontend, set `VITE_API_BASE_URL` at build time and set `CLIENT_URL` on the API server.
