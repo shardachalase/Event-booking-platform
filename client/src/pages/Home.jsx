@@ -1,39 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../utils/axios';
+import demoEvents from '../data/demoEvents';
 import { FaCalendarAlt, FaMapMarkerAlt, FaSearch, FaRegClock, FaTicketAlt, FaShieldAlt } from 'react-icons/fa';
 
 const Home = () => {
-    const [events, setEvents] = useState([]);
     const [search, setSearch] = useState('');
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
-
-    useEffect(() => {
-        const controller = new AbortController();
-        setLoading(true);
-        setError('');
-
-        const timeoutId = setTimeout(() => {
-            api.get('/events', {
-                params: { search },
-                signal: controller.signal,
-            }).then(({ data }) => {
-                setEvents(data);
-            }).catch((requestError) => {
-                if (requestError.code !== 'ERR_CANCELED') {
-                    console.error('Error fetching events:', requestError);
-                    setError('Unable to load events. Check the API and database connection, then try again.');
-                }
-            }).finally(() => {
-                if (!controller.signal.aborted) setLoading(false);
-            });
-        }, 400); // 400ms debounce
-        return () => {
-            clearTimeout(timeoutId);
-            controller.abort();
-        };
-    }, [search]);
+    const query = search.trim().toLowerCase();
+    const events = demoEvents.filter((event) => (
+        `${event.title} ${event.category} ${event.location}`.toLowerCase().includes(query)
+    ));
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -42,12 +17,12 @@ const Home = () => {
                 <div className="absolute inset-0 opacity-40 bg-[url('https://images.unsplash.com/photo-1459749411175-04bf5292ceea?q=80&w=3000&auto=format&fit=crop')] bg-cover bg-center"></div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent"></div>
                 <div className="relative p-10 md:p-20 text-center flex flex-col items-center z-10">
-                    <span className="bg-white/20 text-white backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-6 border border-white/20">Welcome to Eventora</span>
+                    <span className="bg-white/20 text-white backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-6 border border-white/20">Eventora Browse-Only Demo</span>
                     <h1 className="text-5xl md:text-7xl font-black mb-6 leading-tight tracking-tight drop-shadow-lg">
                         Find Your Next <br /><span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-200 to-gray-500">Unforgettable</span> Experience
                     </h1>
                     <p className="text-gray-300 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-light leading-relaxed">
-                        Discover the best tech conferences, late-night music festivals, and hands-on workshops happening directly in your area. Secure your spot today.
+                        Explore sample events, locations, dates, and ticket prices. Accounts, bookings, and payments are disabled in this demo.
                     </p>
 
                     <div className="w-full max-w-2xl mx-auto relative flex items-center shadow-2xl group">
@@ -69,22 +44,22 @@ const Home = () => {
                     <div className="w-16 h-16 bg-gray-900 text-white rounded-2xl flex items-center justify-center text-2xl mb-6 shadow-md shadow-gray-200/50">
                         <FaRegClock />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3">Fast Booking</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">Secure your tickets instantly with our fast streamlined booking infrastructure built for speed.</p>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">Explore Events</h3>
+                    <p className="text-gray-500 text-sm leading-relaxed">Search sample events by title, category, or location without signing in.</p>
                 </div>
                 <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center text-center hover:-translate-y-1 transition duration-300">
                     <div className="w-16 h-16 bg-gray-900 text-white rounded-2xl flex items-center justify-center text-2xl mb-6 shadow-md shadow-gray-200/50">
                         <FaTicketAlt />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3">Seamless Access</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">Download tickets instantly or manage them right from your personal dashboard with easily.</p>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">Clear Details</h3>
+                    <p className="text-gray-500 text-sm leading-relaxed">Review sample dates, venues, availability, and ticket prices on each event page.</p>
                 </div>
                 <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center text-center hover:-translate-y-1 transition duration-300">
                     <div className="w-16 h-16 bg-gray-900 text-white rounded-2xl flex items-center justify-center text-2xl mb-6 shadow-md shadow-gray-200/50">
                         <FaShieldAlt />
                     </div>
-                    <h3 className="text-xl font-bold text-gray-900 mb-3">Secure Platform</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">Create an account and sign in securely with your email and password to book events.</p>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">Browse-Only Demo</h3>
+                    <p className="text-gray-500 text-sm leading-relaxed">This demo does not create accounts, bookings, or payments and does not need a database.</p>
                 </div>
             </div>
 
@@ -93,11 +68,7 @@ const Home = () => {
                 <div className="text-gray-500 font-medium">{events.length} results found</div>
             </div>
 
-            {loading ? (
-                <div className="text-center py-20 text-xl font-semibold text-gray-600">Loading events...</div>
-            ) : error ? (
-                <div role="alert" className="text-center py-20 text-xl text-red-600">{error}</div>
-            ) : events.length === 0 ? (
+            {events.length === 0 ? (
                 <div className="text-center py-20 text-xl text-gray-500">No events found matching your search.</div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -150,7 +121,7 @@ const Home = () => {
                     <span className="text-xl font-bold text-gray-900">Eventora</span>
                 </div>
                 <p className="text-gray-500 text-sm mb-6 max-w-md mx-auto">
-                    The simplest, most dynamic way to manage, discover, and host world-class events in your local city. Let's make memories together.
+                    Browse sample events in this local demo. No account, booking, payment, or database connection is used.
                 </p>
                 <div className="text-xs text-gray-400 font-medium uppercase tracking-wider">
                     &copy; {new Date().getFullYear()} Eventora Platform. All rights reserved.

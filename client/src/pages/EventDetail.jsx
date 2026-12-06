@@ -1,59 +1,24 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import api from '../utils/axios';
-import { AuthContext } from '../context/AuthContext';
+import React from 'react';
+import { Link, useParams } from 'react-router-dom';
+import demoEvents from '../data/demoEvents';
 import { FaCalendarAlt, FaMapMarkerAlt, FaChair, FaMoneyBillWave } from 'react-icons/fa';
 
 const EventDetail = () => {
     const { id } = useParams();
-    const navigate = useNavigate();
-    const { user } = useContext(AuthContext);
-    const [event, setEvent] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [bookingLoading, setBookingLoading] = useState(false);
-    const [error, setError] = useState('');
-    const [successMsg, setSuccessMsg] = useState('');
+    const event = demoEvents.find((sampleEvent) => sampleEvent._id === id);
 
-    useEffect(() => {
-        const fetchEvent = async () => {
-            try {
-                const { data } = await api.get(`/events/${id}`);
-                setEvent(data);
-            } catch (err) {
-                setError('Failed to load event details.');
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchEvent();
-    }, [id]);
-
-    const handleBooking = async () => {
-        if (!user) {
-            navigate('/login');
-            return;
-        }
-        setBookingLoading(true);
-        setError('');
-        setSuccessMsg('');
-
-        try {
-            await api.post('/bookings', { eventId: event._id });
-            setSuccessMsg('Booking requested! Awaiting admin confirmation.');
-        } catch (err) {
-            setError(err.response?.data?.message || 'Booking failed');
-        } finally {
-            setBookingLoading(false);
-        }
-    };
-
-    if (loading) return <div className="text-center py-20 text-xl font-semibold">Loading...</div>;
-    if (error && !event) return <div className="text-center py-20 text-xl text-red-500">{error || 'Event not found'}</div>;
-
-    const isSoldOut = event.availableSeats <= 0;
+    if (!event) {
+        return (
+            <div className="text-center py-20">
+                <h1 className="text-3xl font-bold text-gray-900 mb-4">Sample event not found</h1>
+                <Link to="/" className="text-gray-900 font-semibold underline">Back to events</Link>
+            </div>
+        );
+    }
 
     return (
         <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden mt-8">
+            <Link to="/" className="inline-block px-8 pt-6 text-sm font-semibold text-gray-600 hover:text-gray-900">Back to events</Link>
             {event.image ? (
                 <img src={event.image} alt={event.title} className="w-full h-80 object-cover" />
             ) : (
@@ -120,17 +85,13 @@ const EventDetail = () => {
                         </div>
 
                         <button
-                            onClick={handleBooking}
-                            disabled={isSoldOut || bookingLoading || Boolean(successMsg)}
-                            className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition shadow-lg ${isSoldOut || successMsg
-                                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                                : 'bg-gray-900 hover:bg-black text-white hover:shadow-xl hover:-translate-y-1'
-                                }`}
+                            type="button"
+                            disabled
+                            className="w-full py-4 px-6 rounded-xl font-bold text-lg bg-gray-300 text-gray-600 cursor-not-allowed"
                         >
-                            {bookingLoading ? 'Processing...' : (successMsg ? 'Request Sent' : (isSoldOut ? 'Sold Out' : 'Confirm Registration'))}
+                            Bookings disabled in demo
                         </button>
-                        {error && <p className="text-red-500 mt-4 text-center font-medium bg-red-50 p-2 rounded">{error}</p>}
-                        {successMsg && <p className="text-green-600 mt-4 text-center font-medium bg-green-50 p-2 rounded">{successMsg}</p>}
+                        <p className="text-gray-500 mt-4 text-center text-sm">This is sample event information. No account or booking will be created.</p>
                     </div>
                 </div>
             </div>
